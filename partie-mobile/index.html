@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Ce qui est tombé du ciel</title>
+<meta name="claude:search" content="Une partie de jeu de rôle en solo, jouable au téléphone comme à l'ordinateur. On lit le récit du maître du jeu tenu par Claude, on écrit ce que fait son personnage, la page lance les dés et tient la fiche, le carnet et le journal des jets. Fond d'ardoise sombre, lettres gravées, grande illustration de nuit. Une aventure textuelle, un compagnon de campagne, une table de JDR de poche.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Alegreya+Sans:wght@400;500;700&family=Marcellus+SC&display=swap">
+<style>
+/* Même matière que l'Atlas et la Table de l'Entaille : l'ardoise gravée, un seul thème. */
+:root{color-scheme:dark;
+  --pierre:#22262a;--pierre-2:#2c3136;--pierre-3:#3b4147;--brut:#1a1d20;
+  --gravure:#ddd7c9;--gravure-2:#b0b1a9;--or:#c9a646;--or-vif:#e6c86f;
+  --mousse:#a3b57e;--braise:#e09a7f;--nuit:#26304f;
+  --titre:"Marcellus SC","Trajan Pro",Georgia,serif;
+  --texte:"Alegreya",Georgia,"Times New Roman",serif;
+  --label:"Alegreya Sans","Gill Sans","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;background:var(--pierre)}
+body{color:var(--gravure);font:18px/1.6 var(--texte);overflow:hidden;-webkit-text-size-adjust:100%}
+button,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px}
+:focus-visible{outline:2px solid var(--or-vif);outline-offset:2px}
+h1,h2,h3{font-family:var(--titre);font-weight:400;margin:0;text-wrap:balance;line-height:1.1}
+p{margin:0}
+
+#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+  padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+header{display:flex;align-items:center;gap:12px;justify-content:space-between;
+  padding:calc(env(safe-area-inset-top,0px) + 8px) 16px 8px;background:var(--brut)}
+header h1{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#etat-court{font:500 14px/1.25 var(--label);color:var(--gravure-2);text-align:right;flex:none;max-width:46%}
+
+main{display:grid;grid-template-columns:minmax(0,1fr);min-height:0}
+.vue{overflow-y:auto;overscroll-behavior:contain;min-height:0}
+.colonne{max-width:680px;margin-inline:auto;padding:0 16px 32px}
+#v-jouer{display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}
+#fil{overflow-y:auto;overscroll-behavior:contain}
+
+/* L'ouverture : l'image de la scène, puis les derniers mots du carnet */
+.ouverture figure{margin:0;position:relative;aspect-ratio:3/2;max-height:56vh;width:100%;overflow:hidden;background:var(--nuit)}
+.ouverture img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block}
+.ouverture figure::after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(transparent,var(--pierre))}
+.ouverture h2{font-size:clamp(32px,9vw,46px);margin:-34px 0 2px;position:relative}
+.ouverture .date{font:500 15px/1.4 var(--label);color:var(--gravure-2);margin-bottom:16px}
+
+.recit{font-size:19px;line-height:1.62;overflow-wrap:break-word}
+.recit p{margin:0 0 .85em;max-width:62ch}
+.recit hr{border:0;border-top:1px solid var(--pierre-3);margin:1.4em 25%}
+.recit blockquote{margin:0 0 .85em;padding-left:1em;font-style:italic;color:var(--gravure-2)}
+
+.tour{padding-top:26px}
+.action{background:var(--nuit);border-radius:14px 14px 4px 14px;padding:10px 14px;margin:0 0 18px auto;width:fit-content;max-width:88%;white-space:pre-wrap;overflow-wrap:break-word}
+.rappel{font:400 16px/1.45 var(--label);color:var(--gravure-2);margin:0 0 16px;display:grid;gap:3px}
+.rappel b{color:var(--or-vif);font-weight:700}
+.jets{list-style:none;margin:4px 0 18px;padding:0;display:grid;gap:2px;font-family:var(--label)}
+.jets li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:center;background:var(--pierre-2);padding:9px 14px}
+.jets li:first-child{border-radius:8px 8px 0 0}.jets li:last-child{border-radius:0 0 8px 8px}.jets li:only-child{border-radius:8px}
+.jets .nom{font-size:16px;line-height:1.3}
+.jets .detail{grid-column:1;font-size:14px;line-height:1.3;color:var(--gravure-2);font-variant-numeric:tabular-nums}
+.jets .total{grid-row:1/3;grid-column:2;text-align:right;font:400 30px/1 var(--titre);font-variant-numeric:tabular-nums}
+.jets .total small{display:block;font:500 14px/1.3 var(--label)}
+.jets .oui{color:var(--mousse)}.jets .non{color:var(--braise)}
+.jets li.roule .total{animation:roule .5s ease-out}
+@keyframes roule{from{transform:rotate(-70deg) scale(.4);opacity:0}}
+.pied{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.lien{background:none;border:0;padding:0 2px;color:var(--gravure-2);font:500 15px/1.2 var(--label);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--pierre-3)}
+.attente{font:500 16px/1.4 var(--label);color:var(--gravure-2)}
+.attente::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--or-vif);margin-right:9px;animation:souffle 1.6s ease-in-out infinite}
+@keyframes souffle{50%{opacity:.25}}
+.avis{background:var(--pierre-2);border-radius:8px;padding:12px 14px;font:400 16px/1.45 var(--label);margin:16px 0;display:grid;gap:10px}
+.avis.grave{background:#4a2f28}
+
+/* La saisie */
+#saisie{background:var(--brut);padding:10px 16px 12px}
+#saisie>div{max-width:680px;margin-inline:auto}
+.mots{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-bottom:8px}
+.mots button,.choix button{flex:none;border:1px solid var(--pierre-3);background:none;border-radius:999px;padding:0 14px;min-height:44px;font:500 15px/1 var(--label)}
+.boite{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
+textarea{width:100%;min-height:50px;max-height:34vh;resize:none;border:1px solid var(--pierre-3);border-radius:8px;background:var(--pierre-2);padding:11px 13px;font-size:18px;line-height:1.4;display:block}
+.fort{background:var(--or);color:var(--brut);border:0;border-radius:8px;padding:0 18px;min-height:50px;font:700 17px/1 var(--label)}
+.sobre{background:var(--pierre-3);border:0;border-radius:8px;padding:0 16px;font:500 16px/1.2 var(--label)}
+button:disabled{opacity:.45;cursor:default}
+
+nav{display:grid;grid-template-columns:repeat(4,1fr);background:var(--brut);border-top:1px solid var(--pierre-3);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{background:none;border:0;display:grid;justify-items:center;gap:3px;padding:8px 4px;font:500 14px/1 var(--label);color:var(--gravure-2)}
+nav svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-current=page]{color:var(--or-vif)}
+
+/* Fiches */
+.perso{padding-top:22px}
+.perso+.perso{border-top:1px solid var(--pierre-3);margin-top:26px}
+.entete{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;align-items:center}
+.entete img{width:84px;height:84px;border-radius:50%;object-fit:cover;display:block}
+.entete h2{font-size:26px}.entete p{font:400 16px/1.35 var(--label);color:var(--gravure-2)}
+.vie{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center;margin:16px 0 6px}
+.vie strong{font:400 34px/1 var(--titre);font-variant-numeric:tabular-nums}
+.vie .jauge{height:10px;border-radius:5px;background:var(--pierre-3);overflow:hidden}
+.vie .jauge i{display:block;height:100%;background:var(--mousse)}
+.vie button,.pas{width:44px;padding:0;border:1px solid var(--pierre-3);background:none;border-radius:8px;font:500 22px/1 var(--label)}
+.ligne{display:flex;justify-content:space-between;gap:12px;align-items:center;font:400 17px/1.35 var(--label);border-top:1px solid var(--pierre-3);padding:4px 0;min-height:48px}
+.ligne>span:last-child{text-align:right}
+.points{display:flex;gap:2px}
+.points button{width:36px;padding:0;background:none;border:0;display:grid;place-items:center}
+.points button::before{content:"";width:18px;height:18px;border-radius:50%;border:2px solid var(--or)}
+.points button[aria-pressed=true]::before{background:var(--or)}
+details{border-top:1px solid var(--pierre-3)}
+summary{cursor:pointer;padding:11px 0;font:500 17px/1.3 var(--label);min-height:44px}
+.md{font-size:17px;line-height:1.5;overflow-wrap:break-word;padding-bottom:14px}
+.md>:first-child{margin-top:0}.md p,.md ul,.md ol{margin:0 0 .7em}.md ul,.md ol{padding-left:1.15em}
+.md h1,.md h2,.md h3,.md h4{font-size:20px;margin:1.2em 0 .4em}
+.md blockquote{margin:0 0 .8em;color:var(--gravure-2)}
+.md table{border-collapse:collapse;font:400 15px/1.4 var(--label);min-width:100%}
+.md th,.md td{border-bottom:1px solid var(--pierre-3);padding:7px 10px 7px 0;text-align:left;vertical-align:top}
+.scroll{overflow-x:auto;margin-bottom:.8em}
+.scroll td{min-width:9em}.scroll.court td{min-width:0}
+
+/* Carnet, liaison */
+.titre-vue{font-size:32px;padding:22px 0 12px}
+.choix{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 18px;padding:0 16px}
+.choix button[aria-pressed=true]{background:var(--or);border-color:var(--or);color:var(--brut)}
+select{width:100%;min-height:48px;background:var(--pierre-2);border:1px solid var(--pierre-3);border-radius:8px;padding:0 12px;font-size:17px;margin-bottom:16px}
+.bloc{display:grid;gap:12px;padding:20px 0;border-top:1px solid var(--pierre-3)}
+.bloc h2{font-size:22px}.bloc p{font-size:17px;line-height:1.5;max-width:62ch}
+.rang{display:flex;gap:8px;flex-wrap:wrap}
+.phrase{background:var(--brut);border-radius:8px;padding:12px 14px;font:400 16px/1.45 var(--label);overflow-wrap:anywhere;user-select:all}
+.deux{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--pierre-3);border-radius:8px;overflow:hidden}
+.deux button{background:none;border:0;font:500 16px/1.2 var(--label)}
+.deux button[aria-pressed=true]{background:var(--or);color:var(--brut)}
+
+@media(max-width:999px){.large{display:none}}
+@media(min-width:1000px){
+  main{grid-template-columns:minmax(0,1fr) 420px}
+  #v-jouer{display:grid!important;grid-column:1;grid-row:1}
+  #v-fiches,#v-carnet,#v-liaison{grid-column:2;grid-row:1;background:var(--brut)}
+  #app{position:relative;grid-template-rows:auto minmax(0,1fr)}
+  nav{position:absolute;right:0;bottom:0;grid-template-columns:repeat(3,1fr);width:420px}
+  #v-fiches,#v-carnet,#v-liaison{padding-bottom:64px}
+  nav [data-va=jouer]{display:none}
+  header h1{font-size:23px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header><h1 id="titre">Ce qui est tombé du ciel</h1><p id="etat-court" aria-live="polite">Ouverture…</p></header>
+  <main>
+    <section id="v-jouer" class="vue" aria-label="Jouer">
+      <div id="fil"><div id="tours"><div class="colonne"><p class="attente" style="padding-top:28px">J'ouvre la partie.</p></div></div></div>
+      <form id="saisie" hidden>
+        <div>
+          <div class="mots" id="mots">
+            <button type="button" data-mot="Je flâne. ">Je flâne</button>
+            <button type="button" data-mot="On avance. ">On avance</button>
+            <button type="button" data-mot="Récapitule.">Récapitule</button>
+            <button type="button" data-mot="Hors jeu : ">Hors jeu</button>
+          </div>
+          <div class="boite">
+            <textarea id="action" rows="1" aria-label="Ce que fait ton personnage" placeholder="Ce que tu fais, ce que tu dis"></textarea>
+            <button class="fort" id="envoyer" type="submit">Jouer</button>
+          </div>
+        </div>
+      </form>
+    </section>
+    <section id="v-fiches" class="vue" aria-label="Fiches" hidden><div class="colonne" id="fiches"></div></section>
+    <section id="v-carnet" class="vue" aria-label="Carnet" hidden><div class="colonne">
+      <h2 class="titre-vue">Carnet</h2>
+      <div class="choix" id="choix-carnet"></div><div id="carnet"></div></div></section>
+    <section id="v-liaison" class="vue" aria-label="Liaison" hidden><div class="colonne">
+      <h2 class="titre-vue">Liaison</h2><div id="liaison"></div></div></section>
+  </main>
+  <nav aria-label="Vues">
+    <button data-va="jouer" aria-current="page"><svg viewBox="0 0 24 24"><path d="M12 6c-2-1.6-5-2-8-2v14c3 0 6 .4 8 2 2-1.6 5-2 8-2V4c-3 0-6 .4-8 2zm0 0v14"/></svg>Jouer</button>
+    <button data-va="fiches"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.6-4.4 3.8-7 8-7s7.4 2.6 8 7"/></svg>Fiches</button>
+    <button data-va="carnet"><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6zM9.5 8h5M9.5 12h5M9.5 16h3"/></svg>Carnet</button>
+    <button data-va="liaison"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="12" height="9" rx="1"/><path d="M5 18h7"/><rect x="16.5" y="8" width="5" height="11" rx="1"/></svg>Liaison</button>
+  </nav>
+</div>
+<script src="lib/marked.min.js"></script>
+<script src="lib/purify.min.js"></script>
+<script src="regles.js"></script>
+<script src="partie.js"></script>
+</body>
+</html>
